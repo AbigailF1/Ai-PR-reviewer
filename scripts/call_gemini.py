@@ -188,7 +188,23 @@ for file_path, changes in pr_diff.items():
         ]
     }
     resp = requests.post(GEMINI_URL, headers=headers, json=payload)
-    resp_json = resp.json()
+    print("Gemini API response status:", resp.status_code)
+    print("Gemini API raw response:", resp.text)
+    
+    if resp.status_code != 200:
+        ai_comment = f" Gemini API Error: {resp.status_code} - {resp.text}"
+    else:
+        try:
+            resp_json = resp.json()
+            ai_comment = (
+                resp_json.get("candidates", [{}])[0]
+                    .get("content", {})
+                    .get("parts", [{}])[0]
+                    .get("text", "⚠️ No 'text' field in response.")
+            )
+        except Exception as e:
+            ai_comment = f"⚠️ Failed to parse Gemini response: {e}"
+
     ai_comment = (
         resp_json.get("candidates", [{}])[0]
             .get("content", {})
